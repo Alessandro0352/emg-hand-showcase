@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+*.mat
+*.npz
+*.npy
+*.joblib
+*.stl
+sim/meshes/

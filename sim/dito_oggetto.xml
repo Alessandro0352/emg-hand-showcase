@@ -1,0 +1,46 @@
+<mujoco model="dito con oggetto">
+  <compiler angle="degree"/>
+  <option timestep="0.001" gravity="0 0 0" integrator="implicitfast"/>
+
+  <default>
+    <joint type="hinge" axis="0 1 0" range="0 80" stiffness="0.06" damping="0.002" solreflimit="0.002 1"/>
+    <geom contype="1" conaffinity="0" density="1240" rgba="0.2 0.4 1 1"/>
+  </default>
+
+  <worldbody>
+    <light pos="0 -0.3 0.3" dir="0 1 -1"/>
+    <geom name="oggetto" type="cylinder" pos="0.025 0 -0.055" zaxis="0 1 0" size="0.015 0.02"
+          contype="0" conaffinity="1" rgba="0.8 0.8 0.8 1"/>
+
+    <body name="base">
+      <geom type="box" pos="-0.015 0 0" size="0.015 0.009 0.008" rgba="0.5 0.5 0.5 1"/>
+
+      <body name="prossimale">
+        <joint name="giunto1"/>
+        <geom name="g1" type="capsule" fromto="0 0 0 0.045 0 0" size="0.008"/>
+
+        <body name="media" pos="0.045 0 0">
+          <joint name="giunto2"/>
+          <geom name="g2" type="capsule" fromto="0 0 0 0.030 0 0" size="0.008"/>
+
+          <body name="distale" pos="0.030 0 0">
+            <joint name="giunto3"/>
+            <geom name="g3" type="capsule" fromto="0 0 0 0.025 0 0" size="0.008"/>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <tendon>
+    <fixed name="flessore">
+      <joint joint="giunto1" coef="-0.0055"/>
+      <joint joint="giunto2" coef="-0.005"/>
+      <joint joint="giunto3" coef="-0.004"/>
+    </fixed>
+  </tendon>
+
+  <actuator>
+    <motor name="tira" tendon="flessore" gear="-1" ctrlrange="0 20"/>
+  </actuator>
+</mujoco>

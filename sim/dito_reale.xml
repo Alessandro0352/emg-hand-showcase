@@ -1,0 +1,111 @@
+<mujoco model="dito con filo ed elastici veri">
+  <compiler angle="degree" meshdir="meshes"/>
+  <option timestep="0.001" gravity="0 0 0" integrator="implicitfast"/>
+
+  <asset>
+    <mesh name="prossimale" file="prossimale.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="media" file="media.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="distale" file="distale.stl" scale="0.001 0.001 0.001"/>
+  </asset>
+
+  <default>
+    <joint type="hinge" axis="0 1 0" range="0 80" damping="0.002" solreflimit="0.002 1"/>
+    <geom contype="1" conaffinity="0" density="1240" rgba="0.2 0.4 1 0.3" group="3"/>
+    <site size="0.0008" rgba="1 0 0 1"/>
+    <default class="avvolgi">
+      <geom type="cylinder" zaxis="0 1 0" size="0.0035 0.002" contype="0" conaffinity="0" mass="0" rgba="0 0 0 0.1" group="4"/>
+    </default>
+    <default class="dorso">
+      <geom type="cylinder" zaxis="0 1 0" size="0.008 0.002" contype="0" conaffinity="0" mass="0" rgba="0 0 0 0.1" group="4"/>
+    </default>
+    <default class="cad">
+      <geom type="mesh" contype="0" conaffinity="0" mass="0" rgba="0.9 0.6 0.2 0.4" group="0"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <light pos="0 -0.3 0.3" dir="0 1 -1"/>
+
+    <body name="base">
+      <geom type="box" pos="-0.015 0 0" size="0.015 0.009 0.008" rgba="0.5 0.5 0.5 0.4" group="0"/>
+      <site name="b_gancio" pos="-0.011 0 0.0055"/>
+      <site name="b_bocca" pos="-0.005 0 -0.004"/>
+      <geom name="f1" class="avvolgi"/>
+      <site name="f1_lato" pos="0 0 -0.012"/>
+      <geom name="e1" class="dorso"/>
+      <site name="e1_lato" pos="0 0 0.012"/>
+
+      <body name="prossimale">
+        <joint name="giunto1"/>
+        <geom name="g1" type="capsule" fromto="0 0 0 0.045 0 0" size="0.008"/>
+        <geom class="cad" mesh="prossimale"/>
+        <site name="p_gancio_dietro" pos="0.011 0 0.0055"/>
+        <site name="p_gancio_avanti" pos="0.0335 0 0.0055"/>
+        <site name="p_bocca_dietro" pos="0.0085 0 -0.004"/>
+        <site name="p_bocca_avanti" pos="0.040 0 -0.004"/>
+        <geom name="f2" class="avvolgi" pos="0.045 0 0"/>
+        <site name="f2_lato" pos="0.045 0 -0.012"/>
+        <geom name="e2" class="dorso" pos="0.045 0 0"/>
+        <site name="e2_lato" pos="0.045 0 0.012"/>
+
+        <body name="media" pos="0.045 0 0">
+          <joint name="giunto2"/>
+          <geom name="g2" type="capsule" fromto="0 0 0 0.030 0 0" size="0.008"/>
+          <geom class="cad" mesh="media"/>
+          <site name="m_gancio_dietro" pos="0.011 0 0.0055"/>
+          <site name="m_gancio_avanti" pos="0.0185 0 0.0055"/>
+          <site name="m_bocca_dietro" pos="0.0085 0 -0.004"/>
+          <site name="m_bocca_avanti" pos="0.025 0 -0.004"/>
+          <geom name="f3" class="avvolgi" pos="0.030 0 0"/>
+          <site name="f3_lato" pos="0.030 0 -0.012"/>
+          <geom name="e3" class="dorso" pos="0.030 0 0"/>
+          <site name="e3_lato" pos="0.030 0 0.012"/>
+
+          <body name="distale" pos="0.030 0 0">
+            <joint name="giunto3"/>
+            <geom name="g3" type="capsule" fromto="0 0 0 0.017 0 0" size="0.008"/>
+            <geom class="cad" mesh="distale"/>
+            <site name="d_gancio" pos="0.011 0 0.0055"/>
+            <site name="d_bocca" pos="0.0085 0 -0.004"/>
+            <site name="d_nodo" pos="0.015 0 -0.004"/>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <tendon>
+    <spatial name="filo" width="0.0004" rgba="0.1 0.1 0.9 1">
+      <site site="b_bocca"/>
+      <geom geom="f1" sidesite="f1_lato"/>
+      <site site="p_bocca_dietro"/>
+      <site site="p_bocca_avanti"/>
+      <geom geom="f2" sidesite="f2_lato"/>
+      <site site="m_bocca_dietro"/>
+      <site site="m_bocca_avanti"/>
+      <geom geom="f3" sidesite="f3_lato"/>
+      <site site="d_bocca"/>
+      <site site="d_nodo"/>
+    </spatial>
+
+    <spatial name="elastico1" stiffness="940" springlength="0 0.0226" width="0.0006" rgba="0.1 0.7 0.1 1">
+      <site site="b_gancio"/>
+      <geom geom="e1" sidesite="e1_lato"/>
+      <site site="p_gancio_dietro"/>
+    </spatial>
+    <spatial name="elastico2" stiffness="940" springlength="0 0.0231" width="0.0006" rgba="0.1 0.7 0.1 1">
+      <site site="p_gancio_avanti"/>
+      <geom geom="e2" sidesite="e2_lato"/>
+      <site site="m_gancio_dietro"/>
+    </spatial>
+    <spatial name="elastico3" stiffness="940" springlength="0 0.0231" width="0.0006" rgba="0.1 0.7 0.1 1">
+      <site site="m_gancio_avanti"/>
+      <geom geom="e3" sidesite="e3_lato"/>
+      <site site="d_gancio"/>
+    </spatial>
+  </tendon>
+
+  <actuator>
+    <motor name="tira" tendon="filo" gear="-1" ctrlrange="0 20"/>
+  </actuator>
+</mujoco>

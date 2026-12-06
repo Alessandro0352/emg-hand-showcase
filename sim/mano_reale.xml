@@ -1,0 +1,297 @@
+<mujoco model="mano reale: filo vero, elastici veri, differenziale a corde">
+  <!-- Generated from mano.xml + dito_reale.xml. Every cord is a spatial tendon with a
+       maximum length (a rope: it can pull, never push). Differential: servo cord ->
+       centre of bar A; bar A ends -> thumb cord and centre of bar B; bar B ends ->
+       index and middle cords. Elastics as in dito_reale.xml. -->
+  <compiler angle="degree" meshdir="meshes"/>
+  <option timestep="0.0005" gravity="0 0 0" integrator="implicitfast"/>
+
+  <asset>
+    <mesh name="palmo" file="palmo.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="polso" file="polso.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="puleggia" file="puleggia.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="barra_a" file="barra_a.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="barra_b" file="barra_b.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="prossimale" file="prossimale.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="media" file="media.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="distale" file="distale.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="pollice_prossimale" file="pollice_prossimale.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="pollice_distale" file="pollice_distale.stl" scale="0.001 0.001 0.001"/>
+  </asset>
+
+  <default>
+    <joint type="hinge" axis="0 1 0" range="0 80" damping="0.002" solreflimit="0.002 1"/>
+    <tendon solreflimit="0.001 1" solimplimit="0.999 0.9999 0.0001"/>
+    <geom contype="1" conaffinity="0" density="1240" rgba="0.2 0.4 1 0.3" group="3"/>
+    <site size="0.0008" rgba="1 0 0 1" group="4"/>
+    <default class="avvolgi">
+      <geom type="cylinder" zaxis="0 1 0" size="0.0035 0.002" contype="0" conaffinity="0" mass="0" rgba="0 0 0 0.1" group="4"/>
+    </default>
+    <default class="dorso">
+      <geom type="cylinder" zaxis="0 1 0" size="0.008 0.002" contype="0" conaffinity="0" mass="0" rgba="0 0 0 0.1" group="4"/>
+    </default>
+    <default class="cad">
+      <geom type="mesh" contype="0" conaffinity="0" mass="0" rgba="0.9 0.6 0.2 0.5" group="0"/>
+    </default>
+    <default class="fisso">
+      <geom type="mesh" contype="0" conaffinity="0" mass="0" rgba="0.7 0.7 0.75 0.35" group="0"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <light pos="0 0 0.4" dir="0 0 -1"/>
+    <light pos="0.2 -0.3 0.1" dir="-1 1.5 -0.5"/>
+
+    <geom class="fisso" mesh="palmo"/>
+    <geom class="fisso" mesh="polso"/>
+    <!-- where the cords run inside the palm (channels and holes of the CAD) -->
+    <site name="i_canale" pos="-0.020 -0.010 -0.004"/>
+    <site name="m_canale" pos="-0.020 0.010 -0.004"/>
+    <site name="p_canale_L_dentro" pos="-0.020 -0.030 -0.004"/>
+    <site name="p_canale_L_fuori" pos="0 -0.030 -0.004"/>
+    <site name="p_canale_K_sopra" pos="0.009 -0.030 -0.0065"/>
+    <site name="muro_dentro" pos="-0.069 -0.010 -0.004"/>
+    <site name="muro_fuori" pos="-0.0795 -0.010 -0.004"/>
+    <site name="puleggia_lato" pos="-0.097 0.005 -0.0085"/>
+
+    <body name="barra_b" pos="-0.030 0 -0.0065">
+      <joint name="barra_b_x" type="slide" axis="1 0 0" limited="false" damping="0.05"/>
+      <joint name="barra_b_rot" axis="0 0 1" limited="false" damping="0.0001"/>
+      <geom class="fisso" mesh="barra_b" euler="0 0 90" mass="0.002" rgba="0.3 0.7 0.3 1"/>
+      <site name="b_centro" pos="0 0 0"/>
+      <site name="b_indice" pos="0 -0.015 0"/>
+      <site name="b_medio" pos="0 0.015 0"/>
+    </body>
+    <body name="barra_a" pos="-0.042 -0.010 -0.0065">
+      <joint name="barra_a_x" type="slide" axis="1 0 0" limited="false" damping="0.05"/>
+      <joint name="barra_a_rot" axis="0 0 1" limited="false" damping="0.0001"/>
+      <geom class="fisso" mesh="barra_a" euler="0 0 90" mass="0.002" rgba="0.3 0.7 0.3 1"/>
+      <site name="a_centro" pos="0 0 0"/>
+      <site name="a_pollice" pos="0 -0.020 0"/>
+      <site name="a_barra_b" pos="0 0.010 0"/>
+    </body>
+
+    <body name="puleggia" pos="-0.097 -0.021 -0.0085">
+      <joint name="servo" axis="0 0 1" range="0 180" damping="0.24" armature="0.0001"/>
+      <geom class="fisso" mesh="puleggia" mass="0.004" rgba="0.2 0.2 0.2 1"/>
+      <geom name="tamburo" type="cylinder" size="0.011 0.003" contype="0" conaffinity="0" mass="0" rgba="0 0 0 0.1" group="4"/>
+      <site name="puleggia_attacco" pos="-0.00201 0.01142 0"/>
+    </body>
+
+    <!-- index -->
+    <body name="indice_base" pos="0 -0.010 0">
+      <site name="i_b_gancio" pos="-0.011 0 0.0055"/>
+      <site name="i_b_bocca" pos="-0.005 0 -0.004"/>
+      <geom name="i_f1" class="avvolgi"/>
+      <site name="i_f1_lato" pos="0 0 -0.012"/>
+      <geom name="i_e1" class="dorso"/>
+      <site name="i_e1_lato" pos="0 0 0.012"/>
+      <body name="indice_prossimale">
+        <joint name="i1"/>
+        <geom type="capsule" fromto="0 0 0 0.045 0 0" size="0.008"/>
+        <geom class="cad" mesh="prossimale"/>
+        <site name="i1_gancio_dietro" pos="0.011 0 0.0055"/>
+        <site name="i1_bocca_dietro" pos="0.0085 0 -0.004"/>
+        <site name="i1_gancio_avanti" pos="0.0335 0 0.0055"/>
+        <site name="i1_bocca_avanti" pos="0.0400 0 -0.004"/>
+        <geom name="i_f2" class="avvolgi" pos="0.045 0 0"/>
+        <site name="i_f2_lato" pos="0.045 0 -0.012"/>
+        <geom name="i_e2" class="dorso" pos="0.045 0 0"/>
+        <site name="i_e2_lato" pos="0.045 0 0.012"/>
+        <body name="indice_media" pos="0.045 0 0">
+          <joint name="i2"/>
+          <geom type="capsule" fromto="0 0 0 0.03 0 0" size="0.008"/>
+          <geom class="cad" mesh="media"/>
+          <site name="i2_gancio_dietro" pos="0.011 0 0.0055"/>
+          <site name="i2_bocca_dietro" pos="0.0085 0 -0.004"/>
+          <site name="i2_gancio_avanti" pos="0.0185 0 0.0055"/>
+          <site name="i2_bocca_avanti" pos="0.0250 0 -0.004"/>
+          <geom name="i_f3" class="avvolgi" pos="0.03 0 0"/>
+          <site name="i_f3_lato" pos="0.03 0 -0.012"/>
+          <geom name="i_e3" class="dorso" pos="0.03 0 0"/>
+          <site name="i_e3_lato" pos="0.03 0 0.012"/>
+          <body name="indice_distale" pos="0.03 0 0">
+            <joint name="i3"/>
+            <geom type="capsule" fromto="0 0 0 0.017 0 0" size="0.008"/>
+            <geom class="cad" mesh="distale"/>
+            <site name="i3_gancio_dietro" pos="0.011 0 0.0055"/>
+            <site name="i3_bocca_dietro" pos="0.0085 0 -0.004"/>
+            <site name="i_nodo" pos="0.015 0 -0.004"/>
+          </body>
+        </body>
+      </body>
+    </body>
+    <!-- middle -->
+    <body name="medio_base" pos="0 0.010 0">
+      <site name="m_b_gancio" pos="-0.011 0 0.0055"/>
+      <site name="m_b_bocca" pos="-0.005 0 -0.004"/>
+      <geom name="m_f1" class="avvolgi"/>
+      <site name="m_f1_lato" pos="0 0 -0.012"/>
+      <geom name="m_e1" class="dorso"/>
+      <site name="m_e1_lato" pos="0 0 0.012"/>
+      <body name="medio_prossimale">
+        <joint name="m1"/>
+        <geom type="capsule" fromto="0 0 0 0.045 0 0" size="0.008"/>
+        <geom class="cad" mesh="prossimale"/>
+        <site name="m1_gancio_dietro" pos="0.011 0 0.0055"/>
+        <site name="m1_bocca_dietro" pos="0.0085 0 -0.004"/>
+        <site name="m1_gancio_avanti" pos="0.0335 0 0.0055"/>
+        <site name="m1_bocca_avanti" pos="0.0400 0 -0.004"/>
+        <geom name="m_f2" class="avvolgi" pos="0.045 0 0"/>
+        <site name="m_f2_lato" pos="0.045 0 -0.012"/>
+        <geom name="m_e2" class="dorso" pos="0.045 0 0"/>
+        <site name="m_e2_lato" pos="0.045 0 0.012"/>
+        <body name="medio_media" pos="0.045 0 0">
+          <joint name="m2"/>
+          <geom type="capsule" fromto="0 0 0 0.03 0 0" size="0.008"/>
+          <geom class="cad" mesh="media"/>
+          <site name="m2_gancio_dietro" pos="0.011 0 0.0055"/>
+          <site name="m2_bocca_dietro" pos="0.0085 0 -0.004"/>
+          <site name="m2_gancio_avanti" pos="0.0185 0 0.0055"/>
+          <site name="m2_bocca_avanti" pos="0.0250 0 -0.004"/>
+          <geom name="m_f3" class="avvolgi" pos="0.03 0 0"/>
+          <site name="m_f3_lato" pos="0.03 0 -0.012"/>
+          <geom name="m_e3" class="dorso" pos="0.03 0 0"/>
+          <site name="m_e3_lato" pos="0.03 0 0.012"/>
+          <body name="medio_distale" pos="0.03 0 0">
+            <joint name="m3"/>
+            <geom type="capsule" fromto="0 0 0 0.017 0 0" size="0.008"/>
+            <geom class="cad" mesh="distale"/>
+            <site name="m3_gancio_dietro" pos="0.011 0 0.0055"/>
+            <site name="m3_bocca_dietro" pos="0.0085 0 -0.004"/>
+            <site name="m_nodo" pos="0.015 0 -0.004"/>
+          </body>
+        </body>
+      </body>
+    </body>
+    <!-- thumb: hangs under the palm, bends towards the fingers -->
+    <body name="pollice_base" pos="0.005 -0.030 -0.026" xyaxes="0 0 -1 0 -1 0">
+      <site name="p_b_gancio" pos="-0.011 0 0.0055"/>
+      <site name="p_b_bocca" pos="-0.005 0 -0.004"/>
+      <geom name="p_f1" class="avvolgi"/>
+      <site name="p_f1_lato" pos="0 0 -0.012"/>
+      <geom name="p_e1" class="dorso"/>
+      <site name="p_e1_lato" pos="0 0 0.012"/>
+      <body name="pollice_prossimale">
+        <joint name="p1"/>
+        <geom type="capsule" fromto="0 0 0 0.04 0 0" size="0.008"/>
+        <geom class="cad" mesh="pollice_prossimale"/>
+        <site name="p1_gancio_dietro" pos="0.011 0 0.0055"/>
+        <site name="p1_bocca_dietro" pos="0.0085 0 -0.004"/>
+        <site name="p1_gancio_avanti" pos="0.0285 0 0.0055"/>
+        <site name="p1_bocca_avanti" pos="0.0350 0 -0.004"/>
+        <geom name="p_f2" class="avvolgi" pos="0.04 0 0"/>
+        <site name="p_f2_lato" pos="0.04 0 -0.012"/>
+        <geom name="p_e2" class="dorso" pos="0.04 0 0"/>
+        <site name="p_e2_lato" pos="0.04 0 0.012"/>
+        <body name="pollice_distale" pos="0.04 0 0">
+          <joint name="p2"/>
+          <geom type="capsule" fromto="0 0 0 0.022 0 0" size="0.008"/>
+          <geom class="cad" mesh="pollice_distale"/>
+          <site name="p2_gancio_dietro" pos="0.011 0 0.0055"/>
+          <site name="p2_bocca_dietro" pos="0.0085 0 -0.004"/>
+          <site name="p_nodo" pos="0.02 0 -0.004"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <tendon>
+    <spatial name="cavo_servo" limited="true" range="0 0.05764" width="0.0005" rgba="0.9 0.1 0.1 1">
+      <site site="a_centro"/>
+      <site site="muro_dentro"/>
+      <site site="muro_fuori"/>
+      <geom geom="tamburo" sidesite="puleggia_lato"/>
+      <site site="puleggia_attacco"/>
+    </spatial>
+    <spatial name="corda_ab" limited="true" range="0 0.01200" width="0.0004" rgba="0.9 0.1 0.1 1">
+      <site site="a_barra_b"/>
+      <site site="b_centro"/>
+    </spatial>
+    <spatial name="filo_i" limited="true" range="0 0.12146" width="0.0004" rgba="0.1 0.1 0.9 1">
+      <site site="b_indice"/>
+      <site site="i_canale"/>
+      <site site="i_b_bocca"/>
+      <geom geom="i_f1" sidesite="i_f1_lato"/>
+      <site site="i1_bocca_dietro"/>
+      <site site="i1_bocca_avanti"/>
+      <geom geom="i_f2" sidesite="i_f2_lato"/>
+      <site site="i2_bocca_dietro"/>
+      <site site="i2_bocca_avanti"/>
+      <geom geom="i_f3" sidesite="i_f3_lato"/>
+      <site site="i3_bocca_dietro"/>
+      <site site="i_nodo"/>
+    </spatial>
+    <spatial name="elastico_i1" stiffness="940" springlength="0 0.0226" width="0.0006" rgba="0.1 0.7 0.1 1">
+      <site site="i_b_gancio"/>
+      <geom geom="i_e1" sidesite="i_e1_lato"/>
+      <site site="i1_gancio_dietro"/>
+    </spatial>
+    <spatial name="elastico_i2" stiffness="940" springlength="0 0.0231" width="0.0006" rgba="0.1 0.7 0.1 1">
+      <site site="i1_gancio_avanti"/>
+      <geom geom="i_e2" sidesite="i_e2_lato"/>
+      <site site="i2_gancio_dietro"/>
+    </spatial>
+    <spatial name="elastico_i3" stiffness="940" springlength="0 0.0231" width="0.0006" rgba="0.1 0.7 0.1 1">
+      <site site="i2_gancio_avanti"/>
+      <geom geom="i_e3" sidesite="i_e3_lato"/>
+      <site site="i3_gancio_dietro"/>
+    </spatial>
+    <spatial name="filo_m" limited="true" range="0 0.12146" width="0.0004" rgba="0.1 0.1 0.9 1">
+      <site site="b_medio"/>
+      <site site="m_canale"/>
+      <site site="m_b_bocca"/>
+      <geom geom="m_f1" sidesite="m_f1_lato"/>
+      <site site="m1_bocca_dietro"/>
+      <site site="m1_bocca_avanti"/>
+      <geom geom="m_f2" sidesite="m_f2_lato"/>
+      <site site="m2_bocca_dietro"/>
+      <site site="m2_bocca_avanti"/>
+      <geom geom="m_f3" sidesite="m_f3_lato"/>
+      <site site="m3_bocca_dietro"/>
+      <site site="m_nodo"/>
+    </spatial>
+    <spatial name="elastico_m1" stiffness="940" springlength="0 0.0226" width="0.0006" rgba="0.1 0.7 0.1 1">
+      <site site="m_b_gancio"/>
+      <geom geom="m_e1" sidesite="m_e1_lato"/>
+      <site site="m1_gancio_dietro"/>
+    </spatial>
+    <spatial name="elastico_m2" stiffness="940" springlength="0 0.0231" width="0.0006" rgba="0.1 0.7 0.1 1">
+      <site site="m1_gancio_avanti"/>
+      <geom geom="m_e2" sidesite="m_e2_lato"/>
+      <site site="m2_gancio_dietro"/>
+    </spatial>
+    <spatial name="elastico_m3" stiffness="940" springlength="0 0.0231" width="0.0006" rgba="0.1 0.7 0.1 1">
+      <site site="m2_gancio_avanti"/>
+      <geom geom="m_e3" sidesite="m_e3_lato"/>
+      <site site="m3_gancio_dietro"/>
+    </spatial>
+    <spatial name="filo_p" limited="true" range="0 0.13098" width="0.0004" rgba="0.1 0.1 0.9 1">
+      <site site="a_pollice"/>
+      <site site="p_canale_L_dentro"/>
+      <site site="p_canale_L_fuori"/>
+      <site site="p_canale_K_sopra"/>
+      <site site="p_b_bocca"/>
+      <geom geom="p_f1" sidesite="p_f1_lato"/>
+      <site site="p1_bocca_dietro"/>
+      <site site="p1_bocca_avanti"/>
+      <geom geom="p_f2" sidesite="p_f2_lato"/>
+      <site site="p2_bocca_dietro"/>
+      <site site="p_nodo"/>
+    </spatial>
+    <spatial name="elastico_p1" stiffness="940" springlength="0 0.0226" width="0.0006" rgba="0.1 0.7 0.1 1">
+      <site site="p_b_gancio"/>
+      <geom geom="p_e1" sidesite="p_e1_lato"/>
+      <site site="p1_gancio_dietro"/>
+    </spatial>
+    <spatial name="elastico_p2" stiffness="940" springlength="0 0.0231" width="0.0006" rgba="0.1 0.7 0.1 1">
+      <site site="p1_gancio_avanti"/>
+      <geom geom="p_e2" sidesite="p_e2_lato"/>
+      <site site="p2_gancio_dietro"/>
+    </spatial>
+  </tendon>
+
+  <actuator>
+    <position name="servo" joint="servo" kp="20" forcerange="-2.06 2.06" ctrlrange="0 3.1416"/>
+  </actuator>
+</mujoco>

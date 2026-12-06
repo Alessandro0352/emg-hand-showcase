@@ -1,0 +1,160 @@
+<mujoco model="mano">
+  <compiler angle="degree" meshdir="meshes"/>
+  <option timestep="0.001" gravity="0 0 0" integrator="implicitfast"/>
+
+  <asset>
+    <mesh name="palmo" file="palmo.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="polso" file="polso.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="puleggia" file="puleggia.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="barra_a" file="barra_a.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="barra_b" file="barra_b.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="prossimale" file="prossimale.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="media" file="media.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="distale" file="distale.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="pollice_prossimale" file="pollice_prossimale.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="pollice_distale" file="pollice_distale.stl" scale="0.001 0.001 0.001"/>
+  </asset>
+
+  <default>
+    <joint type="hinge" axis="0 1 0" range="0 80" stiffness="0.06" damping="0.002" solreflimit="0.002 1"/>
+    <geom contype="1" conaffinity="0" density="1240" rgba="0.2 0.4 1 0.3" group="3"/>
+    <default class="cad">
+      <geom type="mesh" contype="0" conaffinity="0" mass="0" rgba="0.9 0.6 0.2 1" group="0"/>
+    </default>
+    <default class="fisso">
+      <geom type="mesh" contype="0" conaffinity="0" mass="0" rgba="0.7 0.7 0.75 1" group="0"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <light pos="0 0 0.4" dir="0 0 -1"/>
+    <light pos="0.2 -0.3 0.1" dir="-1 1.5 -0.5"/>
+
+    <geom class="fisso" mesh="palmo"/>
+    <geom class="fisso" mesh="polso"/>
+
+    <body name="barra_b" pos="-0.030 0 -0.0065">
+      <joint name="barra_b_x" type="slide" axis="1 0 0" limited="false" stiffness="0" damping="0"/>
+      <joint name="barra_b_rot" axis="0 0 1" limited="false" stiffness="0" damping="0"/>
+      <geom class="fisso" mesh="barra_b" euler="0 0 90" mass="0.002" rgba="0.3 0.7 0.3 1"/>
+    </body>
+    <body name="barra_a" pos="-0.042 -0.010 -0.0065">
+      <joint name="barra_a_x" type="slide" axis="1 0 0" limited="false" stiffness="0" damping="0"/>
+      <joint name="barra_a_rot" axis="0 0 1" limited="false" stiffness="0" damping="0"/>
+      <geom class="fisso" mesh="barra_a" euler="0 0 90" mass="0.002" rgba="0.3 0.7 0.3 1"/>
+    </body>
+
+    <body name="puleggia" pos="-0.097 -0.021 -0.0085">
+      <joint name="servo" axis="0 0 1" range="0 180" stiffness="0" damping="0.24" armature="0.0001"/>
+      <geom class="fisso" mesh="puleggia" mass="0.004" rgba="0.2 0.2 0.2 1"/>
+    </body>
+
+    <body name="indice_prossimale" pos="0 -0.010 0">
+      <joint name="indice1"/>
+      <geom name="i1" type="capsule" fromto="0 0 0 0.045 0 0" size="0.008"/>
+      <geom class="cad" mesh="prossimale"/>
+      <body name="indice_media" pos="0.045 0 0">
+        <joint name="indice2"/>
+        <geom name="i2" type="capsule" fromto="0 0 0 0.030 0 0" size="0.008"/>
+        <geom class="cad" mesh="media"/>
+        <body name="indice_distale" pos="0.030 0 0">
+          <joint name="indice3"/>
+          <geom name="i3" type="capsule" fromto="0 0 0 0.017 0 0" size="0.008"/>
+          <geom class="cad" mesh="distale"/>
+        </body>
+      </body>
+    </body>
+
+    <body name="medio_prossimale" pos="0 0.010 0">
+      <joint name="medio1"/>
+      <geom name="m1" type="capsule" fromto="0 0 0 0.045 0 0" size="0.008"/>
+      <geom class="cad" mesh="prossimale"/>
+      <body name="medio_media" pos="0.045 0 0">
+        <joint name="medio2"/>
+        <geom name="m2" type="capsule" fromto="0 0 0 0.030 0 0" size="0.008"/>
+        <geom class="cad" mesh="media"/>
+        <body name="medio_distale" pos="0.030 0 0">
+          <joint name="medio3"/>
+          <geom name="m3" type="capsule" fromto="0 0 0 0.017 0 0" size="0.008"/>
+          <geom class="cad" mesh="distale"/>
+        </body>
+      </body>
+    </body>
+
+    <body name="pollice_prossimale" pos="0.005 -0.030 -0.026" xyaxes="0 0 -1 0 -1 0">
+      <joint name="pollice1"/>
+      <geom name="p1" type="capsule" fromto="0 0 0 0.040 0 0" size="0.008"/>
+      <geom class="cad" mesh="pollice_prossimale"/>
+      <body name="pollice_distale" pos="0.040 0 0">
+        <joint name="pollice2"/>
+        <geom name="p2" type="capsule" fromto="0 0 0 0.022 0 0" size="0.008"/>
+        <geom class="cad" mesh="pollice_distale"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <tendon>
+    <fixed name="cavo" limited="true" range="-1 0" solreflimit="0.002 1">
+      <joint joint="servo" coef="0.011"/>
+      <joint joint="pollice1" coef="-0.0018667"/>
+      <joint joint="pollice2" coef="-0.0018667"/>
+      <joint joint="indice1" coef="-0.0018667"/>
+      <joint joint="indice2" coef="-0.0018667"/>
+      <joint joint="indice3" coef="-0.0018667"/>
+      <joint joint="medio1" coef="-0.0018667"/>
+      <joint joint="medio2" coef="-0.0018667"/>
+      <joint joint="medio3" coef="-0.0018667"/>
+    </fixed>
+    <fixed name="segue_b_x">
+      <joint joint="barra_b_x" coef="1"/>
+      <joint joint="indice1" coef="0.0028"/>
+      <joint joint="indice2" coef="0.0028"/>
+      <joint joint="indice3" coef="0.0028"/>
+      <joint joint="medio1" coef="0.0028"/>
+      <joint joint="medio2" coef="0.0028"/>
+      <joint joint="medio3" coef="0.0028"/>
+    </fixed>
+    <fixed name="segue_b_rot">
+      <joint joint="barra_b_rot" coef="0.030"/>
+      <joint joint="indice1" coef="0.0056"/>
+      <joint joint="indice2" coef="0.0056"/>
+      <joint joint="indice3" coef="0.0056"/>
+      <joint joint="medio1" coef="-0.0056"/>
+      <joint joint="medio2" coef="-0.0056"/>
+      <joint joint="medio3" coef="-0.0056"/>
+    </fixed>
+    <fixed name="segue_a_x">
+      <joint joint="barra_a_x" coef="1"/>
+      <joint joint="pollice1" coef="0.0018667"/>
+      <joint joint="pollice2" coef="0.0018667"/>
+      <joint joint="indice1" coef="0.0018667"/>
+      <joint joint="indice2" coef="0.0018667"/>
+      <joint joint="indice3" coef="0.0018667"/>
+      <joint joint="medio1" coef="0.0018667"/>
+      <joint joint="medio2" coef="0.0018667"/>
+      <joint joint="medio3" coef="0.0018667"/>
+    </fixed>
+    <fixed name="segue_a_rot">
+      <joint joint="barra_a_rot" coef="0.020"/>
+      <joint joint="pollice1" coef="0.0037333"/>
+      <joint joint="pollice2" coef="0.0037333"/>
+      <joint joint="indice1" coef="-0.0018667"/>
+      <joint joint="indice2" coef="-0.0018667"/>
+      <joint joint="indice3" coef="-0.0018667"/>
+      <joint joint="medio1" coef="-0.0018667"/>
+      <joint joint="medio2" coef="-0.0018667"/>
+      <joint joint="medio3" coef="-0.0018667"/>
+    </fixed>
+  </tendon>
+
+  <equality>
+    <tendon tendon1="segue_b_x"/>
+    <tendon tendon1="segue_b_rot"/>
+    <tendon tendon1="segue_a_x"/>
+    <tendon tendon1="segue_a_rot"/>
+  </equality>
+
+  <actuator>
+    <position name="servo" joint="servo" kp="20" forcerange="-2.06 2.06" ctrlrange="0 3.1416"/>
+  </actuator>
+</mujoco>
